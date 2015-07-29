@@ -173,6 +173,6 @@ The return value of `outputError()` will be passed to `outputHtml()` static meth
 
 Some pages will intentionally use layout that differs from other pages of the site. Our home page is implemented without a main menu and uses another grid to display content. In this case we define this special template as a child of generic template.
 
-[handling output]: HandlingOutput
-[handling errors]: HandlingErrors
-[http response]: HttpResponse
+[handling output]: handling-output
+[handling errors]: handling-errors
+[http response]: http-response
