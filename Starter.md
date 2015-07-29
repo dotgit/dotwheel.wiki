@@ -1,6 +1,6 @@
 # Dotwheel starter guide
 
-The most effective introduction to the Dotwheel engine is by example. Let's build a small static mockup website consisting of a homepage, a sign-in page and a user profile page.
+The most effective introduction to the Dotwheel engine is by example. Let's build a small static mockup website consisting of a homepage, a sign-in page and a user profile page. We will want to use Twitter Bootstrap CSS libraries for our site.
 
 ## Project bootstrapping
 
@@ -38,8 +38,11 @@ git clone https://github.com/dotgit/dotwheel.git
 
 For the Dotwheel engine to work correctly with php standard autoloader mechanism ([`spl_autoload()`](http://php.net/spl_autoload) function) the path of our `vendor` folder must be present in PHP `include_path` directive. We may either add it in `php.ini` file, or create an `autoload.php` file in our `app/` folder and call it at the beginning of each request. The contents of a typical `app/autoload.php` file:
 
+### /src/app/autoload.php
+
 ```php
 <?php
+
 set_include_path(
     __DIR__.PATH_SEPARATOR.
     __DIR__.DIRECTORY_SEPARATOR.
@@ -50,7 +53,7 @@ set_include_path(
 spl_autoload_register();
 ```
 
-This one authorizes the scan of for 'app/' and 'vendor/' folders when looking for the autoloaded classes.
+This one authorizes the scan of for `app` and `vendor` folders when looking for the autoloaded classes.
 
 ## Initialization
 
@@ -60,8 +63,11 @@ This method may be put in `app/config.php` file and must be called at every requ
 
 Here is a simple Config class which may be later expanded for the specific needs of our application:
 
+### /src/app/config.php
+
 ```php
 <?php
+
 use Dotwheel\Http\Request;
 
 class Config
@@ -93,7 +99,6 @@ src/
 Each file in `htdocs` folder starts with the following lines:
 
 ```php
-<?php
 require_once ('../app/autoload.php');
 Config::init();
 ```
@@ -106,73 +111,202 @@ We can now proceed to create the HTML documents.
 
 The concept of constructing a page based on inheritance concept is discussed in details in [HTTP Response][].
 
-For our exemple we will create the following templates, implemented as descendants of `Response` class:
+For our exemple we will create a generic template, implemented as a descendant of `Response` class:
 
-- generic HTML template as `GenericResponse` class extending `Response`
-- common HTML template as `CommonResponse` class extending `GenericResponse`
-- home page HTML template as `HomeResponse` class extending `GenericResponse`
+```php
+class GenericResponse extends Response
+{
+}
+```
 
-All 3 will be stored in `src/app/view/tpl` folder:
+It will be stored in `src/app/view` folder:
 
 ```
 src/
   app/
     view/
-      tpl/
-        commonresponse.php
-        genericresponse.php
-        homeresponse.php
+      genericresponse.php
 ```
+
+Controllers (files placed in document root and accessible from the web) will inherit from `GenericResponse` class. This way their return value will be passed to `GenericResponse`, which will wrap it with its standard header and footer and then pass to `Response` class. `Response` class will add some HTTP headers, set page title and description, add DOCTYPE declaration and finally output the whole.
 
 ## Generic HTML template
 
-The generic HTML template file with common formatting that will be used to display normal HTML pages and pages with error messages.
+The generic HTML template contains the common formatting that will be used to display normal HTML pages and pages with error messages.
 
-Normally, this template defines the basic elements each your HTML page will use, like links to CSS and JavaScript files, meta tags definitions etc. You are strongly advised to use `HtmlPage::add()` method to define head tags content and page footers. Please refer to the [handling output][] page for discussion about how to handle inline styles and scripts on your page.
+Normally, this template defines the basic elements each your HTML page will use, like links to CSS and JavaScript files, meta tags definitions etc. You are strongly advised to use `HtmlPage::add()` method to define head tags content and page footers. Please refer to the [handling output][] page for discussion about how to handle HTML meta tags, CSS styles and scripts on your page.
 
-The simplest method to produce HTML output from the script is to return string value from its `exec()` method. This value is then passed to `outputHtml()` static method which outputs it as is. Our generic templates's `outputHtml()` is a good place to wrap this value into something like the following:
+The simplest method to produce HTML output from the script is to return a string value from its `exec()` method. This value is then passed to `Request::outputHtml()` static method which outputs it as is. Our generic templates's `outputHtml()` is a good place to define the CSS file, to wrap the received HTML into some kind of container with a navigation bar (also defined here) and to pass the whole to the parent `Response` class:
 
-```php
-$newValue =
-    '<html>'
-    . HtmlPage::getHeader()
-    . '<body>'
-    . $value
-    . HtmlPage::getFooter();
-```
-
-and pass this to the upper level:
+### /src/app/view/genericresponse.php
 
 ```php
-parent::outputHtml($newValue);
+<?php
+
+namespace View;
+
+use Dotwheel\Http\Response;
+use Dotwheel\Ui\HtmlPage;
+
+class GenericResponse extends Response
+{
+    public static function navBar()
+    {
+        return <<<EOtxt
+<nav class="navbar navbar-inverse">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.php">Yo!</a>
+    <ul class="nav navbar-nav navbar-right">
+      <li><a href="signin.php">Sign-in</a></li>
+      <li><a href="profile.php">Profile</a></li>
+    </ul>
+  </div>
+</nav>
+EOtxt;
+    }
+
+    public static function outputHtml($html)
+    {
+        HtmlPage::add([
+            HtmlPage::STYLE_SRC=>
+                '//maxcdn.bootstrapcdn.com/bootstrap/3.3.4/css/bootstrap.min.css',
+            HtmlPage::META=>[
+                'charset'=>' charset="utf-8"',
+                'x-ua-compatible'=>' http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"',
+                'viewport'=>' name="viewport" content="width=device-width, initial-scale=1.0"',
+            ],
+        ]);
+
+        $newHtml =
+            '<div class="container">'
+            . static::navBar()
+            . $html
+            . '</div>';
+
+        parent::outputHtml($newHtml);
+    }
+}
 ```
 
-**PLEASE NOTE** Even if a page normally does not output user-readable content (like data-modification commands that redirect a user to another page after execution of a requested action), it may also need to produce a page with an error message in case of wrong user arguments or failing action. In this case the generated error page will likely use the same generic template as normal html pages of the site.
+## Controllers
 
-## Common HTML template
+As already mentioned, we will name *Controller* the scripts located in document root subtree and thus visible from internet.
 
-Inheriting from generic template, this class will define the standard page layout that most pages of our site use. For example, this may include main menu header, main container and page footer sections.
+> **PLEASE NOTE** Every script located in your document root is an entry point to the website. All dynamic content on our website is generated by calling `index.php`, `signin.php` or `profile.php` controllers. Since no other entry points exist, a field for eventual attacks is considerably limited. As a matter of thumb, do not ever put auxiliary code, like frameworks or application libraries in your document root, since attacker may use these as unintentional entry points.
 
-The `outputError()` static method will be called instead of `outputHtml()` method if `init()` or `exec()` return false {HOW IS IT HANDLED THEN?}. Given that we used `self::addError()` calls when identified errors prior to return false from `init()` or `exec()` methods, actual error messages will be collected in `Response::$errors` static variable as HTML-formatted strings. Common template is then a good place to implement the `outputError()` method to define how error messages will be displayed, something like this:
+All controllers have similar structure.
+
+First, as mentioned above, they call an autoloader.
+
+Second, they call an initializer.
+
+Third, they define a worker class, descendant of `Response`, normally having one of templates as its parent.
+
+Finally, they call the 'run()' method of this defined class.
+
+The worker class in its simplest form will implement static `exec()` method to return the HTML code of the page. In a bit more advanced form it will implement an `init()` method to set the page name and validate input parameters.
+
+### /src/htdocs/index.php
 
 ```php
-header('400 Application error');
+<?php
 
-if (static::$errors)
-    return
-        '<ul><li>'
-        . implode('</li><li> ', static::$errors)
-        . '</li></ul>';
-else
-    return '';
+require_once ('../app/autoload.php');
+Config::init();
+
+use View\GenericResponse;
+
+class Index extends GenericResponse
+{
+    public static function exec($context)
+    {
+        return <<<EOtxt
+<div class="jumbotron text-center">
+<h1>Hello world!</h1>
+<p class="lead">Here we are!</p>
+</div>
+EOtxt;
+    }
+}
+
+Index::run();
 ```
 
-The return value of `outputError()` will be passed to `outputHtml()` static method (if the page is run in HTML context). See [handling errors][] page for detailed discussion.
+### /src/htdocs/signin.php
 
-## Home HTML template
+```php
+<?php
 
-Some pages will intentionally use layout that differs from other pages of the site. Our home page is implemented without a main menu and uses another grid to display content. In this case we define this special template as a child of generic template.
+require_once ('../app/autoload.php');
+Config::init();
+
+use View\GenericResponse;
+
+class SignIn extends GenericResponse
+{
+    public static function exec($context)
+    {
+        return <<<EOtxt
+<div class="row">
+  <div class="col-md-4 col-md-offset-4">
+    <h1 class="page-header">Sign-in</h1>
+    <form class="well">
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input type="email" class="form-control" id="email" placeholder="Email">
+      </div>
+      <div class="form-group">
+        <label for="pass">Password</label>
+        <input type="password" class="form-control" id="pass" placeholder="Password">
+      </div>
+      <button type="submit" class="btn btn-default">Submit</button>
+    </form>
+  </div>
+</div>
+EOtxt;
+    }
+}
+
+SignIn::run();
+```
+
+### /src/htdocs/profile.php
+
+```php
+<?php
+
+require_once ('../app/autoload.php');
+Config::init();
+
+use View\GenericResponse;
+
+class Profile extends GenericResponse
+{
+    public static function exec($context)
+    {
+        return <<<EOtxt
+<h1 class="page-header">User profile</h1>
+<div class="well form-horizontal">
+  <div class="form-group">
+    <label class="col-sm-2 control-label">Email address</label>
+    <p class="col-sm-4 form-control-static">john@doe.com</p>
+    <label class="col-sm-2 control-label">Full Name</label>
+    <p class="col-sm-4 form-control-static">John Doe</p>
+  </div>
+
+  <div class="form-group">
+    <label class="col-sm-2 control-label">Privileges</label>
+    <p class="col-sm-4 form-control-static">Normal user</p>
+    <label class="col-sm-2 control-label">Groups</label>
+    <p class="col-sm-4 form-control-static">wheel, www</p>
+  </div>
+</div>
+EOtxt;
+    }
+}
+
+Profile::run();
+```
 
 [handling output]: handling-output
-[handling errors]: handling-errors
 [http response]: http-response
