@@ -4,6 +4,8 @@
 
 Dotwheel is a PHP framework of useful performance-tuned code for professional developers. It provides lightweight solutions for most frequent development tasks and may be freely integrated with any architecture, be it a complex Model-View-Controller application or just a bunch of CLI scripts.
 
+For the instructions on starting a new project refer to [Starter][].
+
 ## Features
 
 - **HTTP-related module** with auto-definition of [request format][], special object-oriented [response architecture][]
@@ -28,12 +30,10 @@ The following extensions are addressed:
 
 Clone the repository into the `/vendors` directory of your project, update `set_include_path()` in your autoloader, go!
 
-For the instructions on starting a new project refer to [Starter][].
-
+[starter]: starter
 [request format]: http-request
 [response architecture]: http-response
 [db repository]: db-repository
 [handling output]: handling-output
 [handling acl]: handling-acl
 [nls support]: nls-support
-[starter]: starter
