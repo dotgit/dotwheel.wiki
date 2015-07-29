@@ -30,10 +30,10 @@ Clone the repository into the `/vendors` directory of your project, update `set_
 
 For the instructions on starting a new project refer to [Starter][].
 
-[request format]: https://github.com/dotgit/dotwheel/wiki/http-request
-[response architecture]: https://github.com/dotgit/dotwheel/wiki/http-response
-[db repository]: https://github.com/dotgit/dotwheel/wiki/db-repository
-[handling output]: https://github.com/dotgit/dotwheel/wiki/handling-output
-[handling acl]: https://github.com/dotgit/dotwheel/wiki/handling-acl
-[nls support]: https://github.com/dotgit/dotwheel/wiki/nls-support
-[starter]: https://github.com/dotgit/dotwheel/wiki/starter
+[request format]: http-request
+[response architecture]: http-response
+[db repository]: db-repository
+[handling output]: handling-output
+[handling acl]: handling-acl
+[nls support]: nls-support
+[starter]: starter
