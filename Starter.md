@@ -152,7 +152,8 @@ class GenericResponse extends Response
 {
     public static function navBar()
     {
-        return <<<EOtxt
+        return
+<<<EOtxt
 <nav class="navbar navbar-inverse">
   <div class="container-fluid">
     <a class="navbar-brand" href="index.php">Yo!</a>
@@ -220,7 +221,8 @@ class Index extends GenericResponse
 {
     public static function exec($context)
     {
-        return <<<EOtxt
+        return
+<<<EOtxt
 <div class="jumbotron text-center">
 <h1>Hello world!</h1>
 <p class="lead">Here we are!</p>
@@ -246,7 +248,8 @@ class SignIn extends GenericResponse
 {
     public static function exec($context)
     {
-        return <<<EOtxt
+        return
+<<<EOtxt
 <div class="row">
   <div class="col-md-4 col-md-offset-4">
     <h1 class="page-header">Sign-in</h1>
@@ -284,7 +287,8 @@ class Profile extends GenericResponse
 {
     public static function exec($context)
     {
-        return <<<EOtxt
+        return
+<<<EOtxt
 <h1 class="page-header">User profile</h1>
 <div class="well form-horizontal">
   <div class="form-group">
